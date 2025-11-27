@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBox</title>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        body {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(90deg, #152478, #618ec9);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            transition: background 0.3s linear;
+        }
+
+        .container {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+        }
+
+        .headings-container {
+            padding: 0 1rem;
+        }
+
+        .error-para {
+            color: white;
+            min-height: 20px;
+        }
+
+        .btn {
+            padding: 0.8rem 1.2rem;
+            background-image: linear-gradient(90deg, #3e447e, #152478);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Trebuchet MS', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.07);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="app-container">
+            <div class="headings-container">
+                <h1>Conversor de texto para voz</h1>
+                <h3>Aperte para falar com ChatBox</h3>
+            </div>
+
+            <p class="error-para"></p>
+
+            <button class="btn" id="converterBtn">
+                Escutar o ChatBox falando
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const converterBtn = document.getElementById("converterBtn"); 
+        const error = document.querySelector(".error-para");
+
+        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!window.SpeechRecognition) {
+            alert("Seu navegador não suporta reconhecimento de voz.");
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "pt-BR";
+        recognition.interimResults = false;
+
+        converterBtn.addEventListener("click", () => {
+            error.textContent = "Ouvindo... Fale agora.";
+            recognition.start();
+        });
+
+        recognition.addEventListener("result", event => {
+            const textoFalado = event.results[0][0].transcript.toLowerCase();
+            console.log("Você disse:", textoFalado);
+
+            let respostaChatbot = "Não entendi sua pergunta. Tente novamente.";
+
+            if (
+                textoFalado.includes("tempos cirúrgicos") ||
+                textoFalado.includes("quais são os tempos cirúrgicos?") ||
+                textoFalado.includes("tempos cirurgicos")
+            ) {
+                respostaChatbot = "Os tempos cirúrgicos são: diérese, hemostasia, exérese e síntese.";
+            } else if (
+                textoFalado.includes("câncer de mama") ||
+                textoFalado.includes("cancer de mama") ||
+                textoFalado.includes("sinais na mama")
+            ) {
+                respostaChatbot = "Os sinais que podem indicar câncer de mama são: nódulo ou caroço na mama ou axila, alterações na pele com aspecto de casca de laranja, vermelhidão, inchaço ou retração, alterações no mamilo como retração, inversão ou secreção anormal, e feridas que não cicatrizam.";
+            } else if (
+                textoFalado.includes("hormônio do leite") ||
+                textoFalado.includes("qual hormônio produz o leite") ||
+                textoFalado.includes("qual o hormônio")
+            ) {
+                respostaChatbot = "O hormônio envolvido na produção do leite materno é a prolactina.";
+            }
+
+            falarTexto(respostaChatbot);
+        });
+
+        function falarTexto(texto) {
+            const synth = window.speechSynthesis;
+            const utter = new SpeechSynthesisUtterance(texto);
+            const voices = synth.getVoices();
+
+            let vozFeminina = voices.find(v => v.name === "Google português do Brasil");
+            if (!vozFeminina) {
+                vozFeminina = voices.find(v =>
+                    v.lang === "pt-BR" &&
+                    (v.name.toLowerCase().includes("female") ||
+                     v.name.toLowerCase().includes("mulher") ||
+                     v.name.toLowerCase().includes("feminina"))
+                );
+            }
+            if (!vozFeminina) {
+                vozFeminina = voices.find(v => v.lang === "pt-BR");
+            }
+
+            utter.voice = vozFeminina;
+            utter.rate = 1;
+            utter.pitch = 1.1;
+            utter.volume = 1;
+
+            converterBtn.textContent = "O ChatBox está falando...";
+            synth.speak(utter);
+
+            utter.onend = () => {
+                converterBtn.textContent = "Falar com o ChatBox";
+            };
+        }
+    </script>
+</body>
+</html>
+
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado"))
+        .catch(err => console.log(" Erro no SW:", err));
+    }
+</script>
